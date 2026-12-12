@@ -18,6 +18,7 @@ final class ShaderLibraryModel {
 
         shaders = document.shaders
         values = shaders.first?.params.map(\.defaultValue) ?? []
+        print("[DEBUG-shader-load] loaded \(shaders.count) shader definitions")
     }
 
     func shader(for definition: ShaderDefinition, size: CGSize, time: Float, touchPoint: UnitPoint) -> Shader {
@@ -91,10 +92,13 @@ struct ShaderParameter: Codable {
         label = try container.decode(String.self, forKey: .label)
         type = try container.decode(ParameterType.self, forKey: .type)
 
-        let decodedDefault = try container.decodeIfPresent(Float.self, forKey: .defaultValue)
-        defaultValue = decodedDefault ?? (type == .point ? 0 : 1)
+        if type == .point {
+            defaultValue = 0
+        } else {
+            defaultValue = try container.decode(Float.self, forKey: .defaultValue)
+        }
         min = try container.decodeIfPresent(Float.self, forKey: .min) ?? 0
-        max = try container.decodeIfPresent(Float.self, forKey: .max) ?? Swift.max(defaultValue * 2, 1)
+        max = try container.decodeIfPresent(Float.self, forKey: .max) ?? 1
     }
 }
 
